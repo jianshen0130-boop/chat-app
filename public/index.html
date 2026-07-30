@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatSpace - 社交聊天</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <rect width="56" height="56" rx="16" fill="url(#grad)"/>
+          <path d="M18 22C18 20.8954 18.8954 20 20 20H36C37.1046 20 38 20.8954 38 22V32C38 33.1046 37.1046 34 36 34H25L20 38V34H20C18.8954 34 18 33.1046 18 32V22Z" fill="white"/>
+          <circle cx="24" cy="27" r="1.5" fill="#6366f1"/>
+          <circle cx="28" cy="27" r="1.5" fill="#6366f1"/>
+          <circle cx="32" cy="27" r="1.5" fill="#6366f1"/>
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>ChatSpace</h1>
+        <p class="login-subtitle">和朋友们畅聊无阻</p>
+      </div>
+
+      <div class="login-tabs">
+        <button class="tab-btn active" data-tab="login">登录</button>
+        <button class="tab-btn" data-tab="register">注册</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form active">
+        <div class="form-group">
+          <label>用户名</label>
+          <input type="text" id="loginUsername" placeholder="请输入用户名" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="loginPassword" placeholder="请输入密码" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="auth-btn">登 录</button>
+        <div id="loginError" class="auth-error"></div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form">
+        <div class="form-group">
+          <label>用户名</label>
+          <input type="text" id="regUsername" placeholder="2-20个字符" required>
+        </div>
+        <div class="form-group">
+          <label>昵称</label>
+          <input type="text" id="regNickname" placeholder="显示名称（可选）">
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="regPassword" placeholder="至少6位" required>
+        </div>
+        <button type="submit" class="auth-btn">注 册</button>
+        <div id="regError" class="auth-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chat Screen -->
+  <div id="chatScreen" class="chat-screen" style="display:none;">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="my-profile">
+          <div class="avatar" id="myAvatar"></div>
+          <div class="my-info">
+            <div class="my-name" id="myNickname">...</div>
+            <div class="online-status">
+              <span class="online-dot"></span>
+              <span id="onlineCount">0 人在线</span>
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" id="logoutBtn" title="退出登录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <input type="text" id="searchInput" placeholder="搜索联系人...">
+      </div>
+
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-type="private">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          私聊
+        </button>
+        <button class="sidebar-tab" data-type="group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          群聊
+        </button>
+        <button class="sidebar-tab" data-type="create-group" id="createGroupBtn" title="创建群聊">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="contact-list" id="contactList">
+        <!-- Contacts will be rendered here -->
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-area" id="chatArea">
+      <div class="chat-empty" id="chatEmpty">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="38" stroke="#2d2d3f" stroke-width="2" stroke-dasharray="6 6"/>
+          <path d="M28 36C28 34.8954 28.8954 34 30 34H50C51.1046 34 52 34.8954 52 36V46C52 47.1046 51.1046 48 50 48H38L32 52V48H30C28.8954 48 28 47.1046 28 46V36Z" fill="#3a3a4e"/>
+        </svg>
+        <h2>开始聊天</h2>
+        <p>从左侧选择一个联系人开始对话</p>
+      </div>
+
+      <div class="chat-active" id="chatActive" style="display:none;">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <div class="avatar small" id="chatPeerAvatar"></div>
+            <div>
+              <div class="chat-peer-name" id="chatPeerName"></div>
+              <div class="chat-peer-status" id="chatPeerStatus"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="messages-container" id="messagesContainer">
+          <!-- Messages will be rendered here -->
+        </div>
+
+        <div class="message-input-area">
+          <div class="input-toolbar">
+            <button class="tool-btn" id="imageBtn" title="发送图片">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </button>
+            <button class="tool-btn" id="videoBtn" title="发送视频">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </button>
+            <input type="file" id="fileInput" accept="image/*,video/*" style="display:none;">
+          </div>
+          <div class="input-row">
+            <textarea id="messageInput" placeholder="输入消息..." rows="1"></textarea>
+            <button class="send-btn" id="sendBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="upload-preview" id="uploadPreview" style="display:none;">
+            <div class="upload-preview-item">
+              <span id="uploadFileName"></span>
+              <span class="upload-progress" id="uploadProgress">上传中...</span>
+              <button class="upload-cancel" id="uploadCancel">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-overlay" id="groupModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>创建群聊</h3>
+        <button class="modal-close" onclick="document.getElementById('groupModal').style.display='none'">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>群聊名称</label>
+          <input type="text" id="groupNameInput" placeholder="输入群聊名称">
+        </div>
+        <div class="form-group">
+          <label>选择成员</label>
+          <div class="member-select-list" id="memberSelectList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="document.getElementById('groupModal').style.display='none'">取消</button>
+        <button class="btn-primary" id="confirmCreateGroup">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Viewer Modal -->
+  <div class="image-viewer" id="imageViewer" style="display:none;" onclick="this.style.display='none'">
+    <img id="imageViewerImg" src="" alt="">
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

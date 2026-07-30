@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: chat-app
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /opt/render/project/src/data
+    disk:
+      name: chat-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

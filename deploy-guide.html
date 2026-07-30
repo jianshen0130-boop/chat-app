@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聊天应用 - 云部署指南</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; background: #0d1117; color: #c9d1d9; line-height:1.8; padding: 40px 20px; }
+  .container { max-width: 800px; margin: 0 auto; }
+  h1 { font-size: 2em; color: #58a6ff; margin-bottom: 10px; }
+  .subtitle { color: #8b949e; margin-bottom: 40px; font-size: 1.1em; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 28px; margin-bottom: 24px; }
+  .card h2 { color: #58a6ff; font-size: 1.3em; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .step { background: #1f6feb; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 0.85em; flex-shrink: 0; }
+  .card p { margin-bottom: 12px; }
+  .card ul { padding-left: 20px; margin-bottom: 12px; }
+  .card li { margin-bottom: 6px; }
+  code { background: #21262d; padding: 2px 8px; border-radius: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9em; color: #ffa657; }
+  pre { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 16px; overflow-x: auto; margin: 12px 0; }
+  pre code { color: #7ee787; background: none; padding: 0; }
+  .link-btn { display: inline-block; background: #238636; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; margin: 8px 4px 8px 0; }
+  .link-btn:hover { background: #2ea043; }
+  .link-btn.blue { background: #1f6feb; }
+  .link-btn.blue:hover { background: #388bfd; }
+  .info { background: #1f1a1d; border: 1px solid #da3633; border-radius: 6px; padding: 16px; margin: 16px 0; }
+  .info strong { color: #f85149; }
+  .note { background: #1a1f2e; border: 1px solid #1f6feb; border-radius: 6px; padding: 16px; margin: 16px 0; }
+  .check { color: #3fb950; font-weight: bold; }
+  hr { border-color: #30363d; margin: 30px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>聊天应用 Cloud 部署指南</h1>
+<p class="subtitle">部署到 Render.com，支持 50 人随时随地使用</p>
+
+<!-- Step 1 -->
+<div class="card">
+  <h2><span class="step">1</span> 准备 GitHub 仓库</h2>
+  <p>Render 通过 GitHub 仓库自动部署，需要先把代码推送到 GitHub。</p>
+  <ul>
+    <li>注册 <a href="https://github.com" style="color:#58a6ff">GitHub 账号</a>（如已有请跳过）</li>
+    <li>在 GitHub 创建一个 <strong>新仓库</strong>（建议取名 <code>chat-app</code>）</li>
+    <li>把本地代码推送上去：</li>
+  </ul>
+  <pre><code>cd C:\Users\Administrator\WorkBuddy\2026-07-30-14-56-46\chat-app
+
+# 初始化 git 仓库
+git init
+git add .
+git commit -m "Initial: chat app with file upload"
+
+# 关联你的 GitHub 仓库（替换为你的仓库地址）
+git remote add origin https://github.com/你的用户名/chat-app.git
+git branch -M main
+git push -u origin main</code></pre>
+  <p>推送后，确认 GitHub 仓库中有 <code>server.js</code>、<code>package.json</code>、<code>render.yaml</code> 等文件。</p>
+</div>
+
+<!-- Step 2 -->
+<div class="card">
+  <h2><span class="step">2</span> 注册 Render 并创建服务</h2>
+  <ul>
+    <li>打开 <a href="https://render.com" style="color:#58a6ff">render.com</a>，用 GitHub 账号注册/登录</li>
+    <li>点击 Dashboard 右上角 <strong>"New +"</strong> → <strong>"Web Service"</strong></li>
+    <li>授权 Render 访问你的 GitHub 仓库</li>
+    <li>选择刚才推送的 <code>chat-app</code> 仓库</li>
+  </ul>
+</div>
+
+<!-- Step 3 -->
+<div class="card">
+  <h2><span class="step">3</span> 配置部署参数</h2>
+  <p>Render 会自动识别 <code>render.yaml</code>，大部分无需手动配置。确认以下关键项：</p>
+  <ul>
+    <li><strong>Name:</strong> <code>chat-app</code></li>
+    <li><strong>Runtime:</strong> <code>Node</code></li>
+    <li><strong>Build Command:</strong> <code>npm install</code></li>
+    <li><strong>Start Command:</strong> <code>npm start</code></li>
+    <li><strong>Plan Type:</strong> 选 <code>Free</code>（50人完全够用）</li>
+  </ul>
+  <p>点击底部 <strong>"Create Web Service"</strong> 按钮。</p>
+  <div class="note">
+    <strong>注意：</strong> Free 计划每月�� 750 小时运行配额，刚好够一个实例全天运行。15 分钟无流量会自动休眠，有人访问时 30 秒内自动唤醒。
+  </div>
+</div>
+
+<!-- Step 4 -->
+<div class="card">
+  <h2><span class="step">4</span> 等待部署完成</h2>
+  <p>创建后 Render 会自动：</p>
+  <ol style="padding-left:20px;margin:12px 0;">
+    <li>拉取 GitHub 代码</li>
+    <li>运行 <code>npm install</code></li>
+    <li>启动服务器</li>
+  </ol>
+  <p>部署日志显示 <code class="check">Build successful ✓</code> 后，你会得到一个 URL，类似：</p>
+  <pre><code>https://chat-app-xxxx.onrender.com</code></pre>
+</div>
+
+<div class="card">
+  <h2><span class="step">5</span> 发给团队使用</h2>
+  <p>��� URL 发给 50 个团队成员，任何设备（手机、电脑、平板）打开浏览器就能用：</p>
+  <pre><code>https://chat-app-xxxx.onrender.com</code></pre>
+  <p>每个用户首次打开后先「注册」账号，之后登录即可聊天。</p>
+</div>
+
+<hr>
+
+<h2 style="color:#58a6ff; margin-bottom:16px;">项目文件清单</h2>
+<div class="card">
+  <ul>
+    <li><code>server.js</code> — 后端服务（Express + Socket.IO）</li>
+    <li><code>db.js</code> — 数据存储（JSON 文件）</li>
+    <li><code>package.json</code> — 依赖和启动脚本</li>
+    <li><code>render.yaml</code> — Render 自动部署配置（含持久化磁盘）</li>
+    <li><code>.gitignore</code> — 忽略 node_modules、数据文件</li>
+    <li><code>public/</code> — 前端 HTML/CSS/JS</li>
+  </ul>
+</div>
+
+</div>
+</body>
+</html>
